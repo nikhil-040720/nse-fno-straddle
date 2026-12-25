@@ -3,7 +3,7 @@ from datetime import datetime, timedelta
 import io
 from pathlib import Path
 import zipfile
-import pandas as pd
+import pandas as pd  # type: ignore[reportMissingModuleSource]
 import requests
 
 REPO_FILE = Path("current_month.csv")
@@ -29,7 +29,9 @@ SYMBOLS_TO_EXCLUDE = {
 }
 
 # NSE F&O holidays for 2026
-NSE_HOLIDAYS_2026 = {
+# NSE F&O holidays for 2026 & 2027
+NSE_HOLIDAYS = {
+    # 2026
     "2026-01-26",
     "2026-03-03",
     "2026-03-26",
@@ -45,13 +47,21 @@ NSE_HOLIDAYS_2026 = {
     "2026-11-10",
     "2026-11-24",
     "2026-12-25",
+    # 2027
+    "2027-01-26",  # Republic Day (shifts Jan 2027 expiry to 2027-01-25)
+    "2027-03-26",  # Good Friday
+    "2027-04-14",  # Dr. B.R. Ambedkar Jayanti
+    "2027-05-01",  # Maharashtra Day (Saturday)
+    "2027-08-15",  # Independence Day (Sunday)
+    "2027-10-02",  # Mahatma Gandhi Jayanti (Saturday)
+    "2027-12-25",  # Christmas (Saturday)
 }
 
 
 def is_trading_day(d):
     if d.weekday() >= 5:
         return False
-    if d.strftime("%Y-%m-%d") in NSE_HOLIDAYS_2026:
+    if d.strftime("%Y-%m-%d") in NSE_HOLIDAYS:
         return False
     return True
 
